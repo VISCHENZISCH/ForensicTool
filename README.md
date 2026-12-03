@@ -75,6 +75,41 @@ Chaque constat indique sa gravité et ses empreintes ; la conclusion de fin de s
   <img src="docs/images/conclusion.png" width="49%" alt="Conclusion de l'analyse : gravités, indicateurs corroborés, décalage d'horloge et chaîne d'attaque">
 </p>
 
+## Console `ft` (framework, en Rust)
+
+Une console à la manière de Metasploit, au-dessus des mêmes analyseurs : affaires, preuves hachées,
+modules, options, jobs en tâche de fond et scripts rejouables.
+
+```bash
+cd ft && cargo build --release          # binaire : ft/target/release/ft
+ft/target/release/ft                    # console interactive (complétion, historique)
+```
+
+```text
+ft > case new INC-2026-042 --examiner j.dupont --organization CERT
+ft(INC-2026-042) > evidence add /mnt/preuves --tag srv01
+ft(INC-2026-042) > triage
+ft(INC-2026-042) > findings --severity élevé
+ft(INC-2026-042) > use hunt/ioc_sweep
+ft(INC-2026-042) hunt(ioc_sweep) > set IOCS iocs.txt
+ft(INC-2026-042) hunt(ioc_sweep) > run -j
+ft(INC-2026-042) hunt(ioc_sweep) > use report/html
+ft(INC-2026-042) report(html) > run
+ft(INC-2026-042) report(html) > audit verify
+```
+
+- **Affaire** : un fichier SQLite `cases/<ID>.ftcase` (preuves, constats, indicateurs, chronologie, jobs) ;
+  les exports vont dans `cases/<ID>.exports/`, jamais dans le dossier des preuves.
+- **Preuves** : SHA-256 et MD5 en une lecture, en parallèle, liens non suivis ; `evidence verify` les rehache.
+- **Audit** : chaque commande est inscrite dans un journal en ajout seul, chaîné par empreintes ; `audit verify`
+  détecte toute ligne modifiée.
+- **Modules** : `analyze/…` (les analyseurs Python, via `forensic_analyzer/bridge.py`), `analyze/triage`
+  (le scan automatique), `hunt/ioc_sweep` (natif Rust), `report/html|pdf|json|csv|ecs|misp|timesketch`.
+- **Automatisation** : `ft -x "case open X; triage; use report/ecs; run"` ou `ft -r procedure.rc` ;
+  mêmes codes de sortie que la CLI (0, 1, 2 preuve altérée, 3 menace).
+- Variables : `FT_PROJECT` (dépôt Python), `FT_PYTHON` (interpréteur, par défaut `venv/bin/python`),
+  `FT_CASES` (dossier des affaires).
+
 ## Usage en entreprise
 
 ```bash
