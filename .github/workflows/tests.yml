@@ -54,3 +54,19 @@ jobs:
         run: pip install -r requirements-dev.txt pytest-cov
       - name: Run tests with coverage
         run: pytest -v --cov --cov-report=term-missing:skip-covered
+
+  rust:
+    # Console ft : tests unitaires (hachage, audit chaîné, sélection de preuves, balayage) et clippy
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ft
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Tests
+        run: cargo test --locked
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
